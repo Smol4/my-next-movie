@@ -1,3 +1,4 @@
+import Foundation
 import SwiftData
 
 func syncSavedMovies(_ context: ModelContext, cloud: SavedMoviesCloud) async throws {
