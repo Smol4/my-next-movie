@@ -121,7 +121,7 @@ func loadMovieDetails(movieId: Int, cache: ModelContext) async throws -> MovieDe
 let tmdbPathDiscoverMovies = "/3/discover/movie"
 let tmdbPathSearchPeople = "/3/search/person"
 let tmdbPathSearchKeywords = "/3/search/keyword"
-let noTMDBId = 0
+nonisolated let noTMDBId = 0
 
 nonisolated struct TMDBRequest: Equatable, Sendable {
     let path: String
@@ -164,7 +164,7 @@ private func resolveNames(_ names: [String], path: String, fetch: @escaping TMDB
     try await withThrowingTaskGroup(of: (Int, Int).self) { group in
         for (offset, name) in names.enumerated() {
             let request = tmdbNameSearchRequest(path: path, name: name)
-            group.addTask { @MainActor in
+            group.addTask { @Sendable in
                 let data = try await fetch(request)
                 return (offset, try decodeFirstTMDBId(data))
             }
@@ -201,6 +201,6 @@ func tmdbNameSearchRequest(path: String, name: String) -> TMDBRequest {
     TMDBRequest(path: path, parameters: [.init(name: queryParameter, value: name)])
 }
 
-func decodeFirstTMDBId(_ data: Data) throws -> Int {
+nonisolated func decodeFirstTMDBId(_ data: Data) throws -> Int {
     try JSONDecoder().decode(TMDBIdPage.self, from: data).results.first?.id ?? noTMDBId
 }
