@@ -52,4 +52,18 @@ struct AccountViewModelTests {
         #expect(events == ["sync", "sign out", "clear"])
         #expect(!model.isSignedIn)
     }
+
+    @Test func canSignOutWhileOffline() async {
+        var signedOut = false
+        let service = AccountService(
+            signedInEmail: { "demo@example.com" }, signIn: { _, _ in "" },
+            signUp: { _, _ in "" }, signOut: { signedOut = true }
+        )
+        let model = AccountViewModel(
+            account: service, syncSavedMovies: { throw NoConnection() }, clearSavedMovies: {}
+        )
+        await model.signOut()
+        #expect(signedOut)
+        #expect(!model.isSignedIn)
+    }
 }

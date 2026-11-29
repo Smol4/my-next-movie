@@ -74,6 +74,7 @@ final class AccountViewModel {
             return
         }
         let task = Task {
+            defer { syncTask = nil }
             repeat {
                 syncAgain = false
                 syncState = .loading
@@ -89,18 +90,12 @@ final class AccountViewModel {
         }
         syncTask = task
         await task.value
-        syncTask = nil
     }
 
     func signOut() async {
         guard isSignedIn, state != .loading else { return }
         state = .loading
         await syncSavedMovies()
-        guard syncState != .failed else {
-            errorMessage = syncErrorMessage
-            state = .failed
-            return
-        }
         do {
             try await account.signOut()
             signedInEmail = ""

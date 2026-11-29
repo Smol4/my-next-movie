@@ -61,8 +61,8 @@ nonisolated struct CountryReleaseDates: Decodable {
 
 nonisolated struct ReleaseDate: Decodable {
     let certification: String
-    var type: Int? = nil
-    var releaseDate: String? = nil
+    let releaseDate: String
+    let type: Int
 }
 
 nonisolated struct WatchProviderList: Decodable {
@@ -175,7 +175,7 @@ func isInCinemas(_ details: MovieDetails, regionCode: String, today: Date) -> Bo
     let dates = details.releaseDates.results.filter { $0.countryCode == regionCode }.flatMap(\.releaseDates)
     return dates.contains { release in
         guard release.type == releaseTypeTheatricalLimited || release.type == releaseTypeTheatrical else { return false }
-        let days = daysSinceReleaseDay(release.releaseDate ?? "", today: today)
+        let days = daysSinceReleaseDay(release.releaseDate, today: today)
         return (0...typicalCinemaRunInDays).contains(days)
     }
 }

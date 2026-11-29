@@ -102,7 +102,10 @@ func cachedResponseData(_ context: ModelContext, key: String) -> Data {
     cachedResponse(context, key: key)?.data ?? Data()
 }
 
-func fetchWithCacheFallback(_ context: ModelContext, key: String, fetch: () async throws -> Data) async throws -> Data {
+@MainActor
+func fetchWithCacheFallback(
+    _ context: ModelContext, key: String, fetch: @MainActor () async throws -> Data
+) async throws -> Data {
     do {
         let data = try await fetch()
         storeCachedResponse(context, key: key, data: data)
