@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 
+@MainActor
 func syncSavedMovies(_ context: ModelContext, cloud: SavedMoviesCloud) async throws {
     try await removeMoviesFromCloud(context, cloud: cloud)
     let remote = try await cloud.fetchMovies()
@@ -8,6 +9,7 @@ func syncSavedMovies(_ context: ModelContext, cloud: SavedMoviesCloud) async thr
     try await sendMoviesToCloud(context, cloud: cloud)
 }
 
+@MainActor
 private func removeMoviesFromCloud(_ context: ModelContext, cloud: SavedMoviesCloud) async throws {
     let ids = try context.fetch(FetchDescriptor<RemovedSavedMovie>()).map(\.movieId)
     for id in ids {
@@ -41,6 +43,7 @@ private func reconcileCloudMovies(_ context: ModelContext, remote: [CloudSavedMo
     try context.save()
 }
 
+@MainActor
 private func sendMoviesToCloud(_ context: ModelContext, cloud: SavedMoviesCloud) async throws {
     let descriptor = FetchDescriptor<SavedMovie>(predicate: #Predicate { $0.isInCloud == false })
     let pending = try context.fetch(descriptor).map(cloudMovieFromSaved)

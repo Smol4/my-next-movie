@@ -28,3 +28,5 @@ MTL_FAST_MATH = YES
 // Any compiler warning fails the build, in Debug as well as Release.
 SWIFT_TREAT_WARNINGS_AS_ERRORS = YES
 GCC_TREAT_WARNINGS_AS_ERRORS = YES
+
+LM_SKIP_METADATA_EXTRACTION = YES
