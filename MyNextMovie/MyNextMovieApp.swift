@@ -16,7 +16,7 @@ private struct RootView: View {
     @Environment(\.modelContext) private var context
 
     var body: some View {
-        AppTabs(
+        SessionView(
             account: AccountViewModel(
                 account: supabaseAccountService,
                 syncSavedMovies: { try await syncSavedMovies(context, cloud: supabaseSavedMoviesCloud) },
@@ -26,16 +26,36 @@ private struct RootView: View {
     }
 }
 
-private struct AppTabs: View {
-    @Environment(\.modelContext) private var context
-    @Environment(\.scenePhase) private var scenePhase
-    @Query(filter: #Predicate<SavedMovie> { $0.isInCloud == false }) private var pendingSaves: [SavedMovie]
-    @Query private var pendingRemovals: [RemovedSavedMovie]
+private struct SessionView: View {
     @State private var account: AccountViewModel
 
     init(account: AccountViewModel) {
         _account = State(initialValue: account)
     }
+
+    var body: some View {
+        Group {
+            if account.canAccessApp {
+                AppTabs(account: account)
+            } else if account.isSignedIn {
+                ProgressView("Signing out…")
+            } else {
+                NavigationStack {
+                    SignInView(viewModel: account)
+                        .navigationTitle("My Next Movie")
+                }
+            }
+        }
+        .task { await account.syncSavedMovies() }
+    }
+}
+
+private struct AppTabs: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
+    @Query(filter: #Predicate<SavedMovie> { $0.isInCloud == false }) private var pendingSaves: [SavedMovie]
+    @Query private var pendingRemovals: [RemovedSavedMovie]
+    let account: AccountViewModel
 
     var body: some View {
         TabView {
@@ -64,7 +84,6 @@ private struct AppTabs: View {
                 )
             }
         }
-        .task { await account.syncSavedMovies() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task { await account.syncSavedMovies() }

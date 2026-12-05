@@ -27,6 +27,7 @@ final class AccountViewModel {
     }
 
     var isSignedIn: Bool { !signedInEmail.isEmpty }
+    var canAccessApp: Bool { isSignedIn && state != .loading }
 
     var canSignIn: Bool {
         state != .loading && !trimmedEmail.isEmpty && !password.isEmpty
@@ -95,6 +96,7 @@ final class AccountViewModel {
     func signOut() async {
         guard isSignedIn, state != .loading else { return }
         state = .loading
+        errorMessage = ""
         await syncSavedMovies()
         do {
             try await account.signOut()

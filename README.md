@@ -8,6 +8,8 @@ Aplikacja iOS do wyszukiwania filmów, tworzenia listy do obejrzenia i sprawdzan
 2. Wybierz symulator z iOS 26 lub nowszym i uruchom schemat `MyNextMovie`. Testy jednostkowe uruchomisz przez Product → Test (⌘U).
 3. Skopiuj `Config/Secrets.xcconfig.example` do `Config/Secrets.xcconfig`. Uzupełnij `TMDB_API_KEY`, `SUPABASE_URL` i publiczny `SUPABASE_ANON_KEY`. W adresie Supabase zachowaj zapis `https:/$()/` z przykładu. Po zmianie ustawień wyczyść folder kompilacji w Xcode (⇧⌘K).
 
+Przy pierwszym uruchomieniu zaloguj się lub utwórz konto. Katalog i pozostałe zakładki otwierają się po zalogowaniu. **Account → Sign Out** przywraca ekran logowania. Zapisana sesja pozwala wrócić do aplikacji po jej ponownym uruchomieniu.
+
 Testy używają przykładowych odpowiedzi i bazy w pamięci. Klucze są potrzebne do ręcznego sprawdzenia usług online. `Config/Secrets.xcconfig` jest ignorowany przez Git.
 
 ## Supabase i wyszukiwanie AI
