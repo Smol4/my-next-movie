@@ -82,30 +82,18 @@ struct AccountViewModelTests {
     }
 
     @Test func signingOutLocksTheAppBeforeTheRequestFinishes() async {
-        var finishSignOut: CheckedContinuation<Void, Never>?
-        var notifyStarted: CheckedContinuation<Void, Never>?
+        var accessDuringSignOut: Bool?
+        var readAccess = { true }
         let service = AccountService(
             signedInEmail: { "demo@example.com" }, signIn: { _, _ in "" },
-            signUp: { _, _ in "" }, signOut: {
-                await withCheckedContinuation { continuation in
-                    finishSignOut = continuation
-                    notifyStarted?.resume()
-                }
-            }
+            signUp: { _, _ in "" }, signOut: { accessDuringSignOut = readAccess() }
         )
         let model = AccountViewModel(account: service, syncSavedMovies: {}, clearSavedMovies: {})
-        let signOutTask = Task { await model.signOut() }
-        await withCheckedContinuation { continuation in
-            if finishSignOut == nil {
-                notifyStarted = continuation
-            } else {
-                continuation.resume()
-            }
-        }
+        readAccess = { [weak model] in model?.canAccessApp ?? true }
 
-        #expect(!model.canAccessApp)
-        finishSignOut?.resume()
-        await signOutTask.value
+        await model.signOut()
+
+        #expect(accessDuringSignOut == false)
         #expect(!model.isSignedIn)
     }
 }
