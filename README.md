@@ -14,9 +14,32 @@ Testy używają przykładowych odpowiedzi i bazy w pamięci. Klucze są potrzebn
 
 ## Supabase i wyszukiwanie AI
 
-Załóż projekt Supabase. Po zalogowaniu w Supabase CLI połącz katalog projektu z instancją poleceniem `supabase link --project-ref <ref>` i wykonaj `supabase db push`. Migracje ustawiają m.in. dostęp do zapisanych filmów na poziomie właściciela konta.
+### Baza danych i konto
 
-Dla Lab 7 wybrano ścieżkę A (Supabase i OpenRouter). Ustaw sekret `OPENROUTER_API_KEY` wyłącznie w Supabase i wdróż funkcję poleceniem `supabase functions deploy movie-filters`. Aplikacja używa zalogowanej sesji Supabase do wywołania funkcji. Na karcie Search wpisz opis, wybierz **Ask AI** i sprawdź filtry oraz wyniki. Gdy AI jest niedostępne, aplikacja szuka po wpisanym tekście.
+Utwórz projekt w Supabase. Identyfikator projektu to fragment adresu przed `.supabase.co`. Na Macu otwórz Terminal w katalogu, w którym są `MyNextMovie.xcodeproj` i folder `supabase`. Do konfiguracji projektu w chmurze użyj Supabase CLI v3.
+
+Na nowej bazie wykonaj poniższe polecenia. Wstaw swój identyfikator projektu w miejsce `TWOJ_PROJECT_REF`. Migracje tworzą `saved_movies`, `ai_requests` i `record_ai_request`, nadają zalogowanym użytkownikom wymagane uprawnienia i ograniczają dostęp do ich własnych wierszy za pomocą RLS.
+
+```bash
+supabase login
+supabase link --project-ref TWOJ_PROJECT_REF
+supabase db push --remote
+```
+
+Jeśli obie tabele i funkcja SQL powstały wcześniej ręcznie w SQL Editorze, uruchom w nim samą [migrację uprawnień](supabase/migrations/20261205120000_grant_authenticated_data_api_access.sql). Baza utworzona ręcznie może nie mieć wpisów historii wymaganych przez `db push`.
+
+### Ask AI (Lab 7)
+
+1. W tym samym projekcie Supabase otwórz **Edge Functions → Secrets**. Zapisz aktywny klucz OpenRoutera jako `OPENROUTER_API_KEY`. Klucze aplikacji wpisz lokalnie w `Config/Secrets.xcconfig`.
+2. W Terminalu, w katalogu projektu podpiętym przez `supabase link`, wdróż funkcję. Gdy pojawi się pytanie o zgodę, sprawdź nazwę projektu i potwierdź wdrożenie. Opcja `--use-api` korzysta z kompilacji po stronie Supabase.
+
+   ```bash
+   supabase functions deploy movie-filters --use-api
+   ```
+
+3. Sprawdź, czy `movie-filters` pojawiło się w **Edge Functions**. W aplikacji zaloguj się, na karcie **Search** wpisz np. „komedia z lat 90.” i kliknij **Ask AI**. Udane wyszukiwanie pokazuje filtry rozpoznane przez AI i filmy z TMDB.
+
+Komunikat `Requested function was not found` wskazuje, że aplikacja nie znajduje wdrożonej funkcji. Sprawdź, czy panel Supabase i `SUPABASE_URL` odnoszą się do tego samego projektu. Jeśli pojawia się `The AI search is not available now`, w **Edge Functions → movie-filters → Logs** odszukaj wpis `OpenRouter answered with` i sprawdź status oraz treść błędu. Aktualizacja sekretu w Supabase jest dostępna dla już wdrożonej funkcji.
 
 ## Laboratoria
 
